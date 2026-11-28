@@ -10,7 +10,7 @@ steps:
       versionSpec: '3.x'
       addToPath: true
 
-  - script: python -m pip install build twine
+  - script: pip install twine keyring artifacts-keyring
     displayName: 'Install build and upload tools'
 
   - script: python -m build
