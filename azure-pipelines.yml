@@ -16,18 +16,32 @@ steps:
      versionSpec: '3.x'
      addToPath: true 
 
-  - script: |
-      pip install setuptools wheel twine build twine
-    displayName: 'Install dependencies'
-  
-  - script: |
-      python -m build
-    displayName: 'Build package'  
-  
-  - task: TwineAuthenticate@1
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: UsePythonVersion@0
     inputs:
-      artifactFeed: 'myfeed'  
-  
+      versionSpec: '3.x'
+      addToPath: true
+
+  - script: python -m pip install build twine
+    displayName: 'Install build and upload tools'
+
+  - script: python -m build
+    displayName: 'Build package'
+
+  - task: TwineAuthenticate@1
+    displayName: 'Authenticate to Azure Artifacts'
+    inputs:
+      artifactFeed: 'project/myfeed'
+
   - script: |
-      python -m twine upload --repository myfeed --config-file $HOME/.pypirc dist/*    
+      python -m twine upload \
+        --repository myfeed \
+        --config-file "$PYPIRC_PATH" \
+        dist/*
     displayName: 'Upload package to Azure Artifacts'
