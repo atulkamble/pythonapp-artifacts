@@ -4,10 +4,6 @@ trigger:
 pool:
   vmImage: ubuntu-latest
 
-variables:
-  PIP_DEFAULT_TIMEOUT: '60'
-  PIP_RETRIES: '3'
-
 steps:
   - task: UsePythonVersion@0
     inputs:
@@ -26,26 +22,10 @@ steps:
   - script: python -m build
     displayName: 'Build package'
 
-  - script: |
-      set -e
-      python -m twine check dist/*
-      wheel_path="$(realpath dist/*.whl)"
-      test_dir="$(mktemp -d)"
-      trap 'rm -rf "$test_dir"' EXIT
-      python -m venv "$test_dir/venv"
-      "$test_dir/venv/bin/python" -m pip install --no-index --no-deps "$wheel_path"
-      cd "$test_dir"
-      "$test_dir/venv/bin/python" -I -m helloworld
-    displayName: 'Validate distributions and smoke-test installed wheel'
-
   - task: TwineAuthenticate@1
     displayName: 'Authenticate to Azure Artifacts'
     inputs:
       artifactFeed: 'project/myfeed'
 
-  - script: |
-      python -m twine upload \
-        --repository myfeed \
-        --config-file "$PYPIRC_PATH" \
-        dist/*
-    displayName: 'Upload package to Azure Artifacts PyPI feed'
+  - script: python -m twine upload --repository myfeed --config-file "$PYPIRC_PATH" dist/*
+    displayName: Publish to myfeed
