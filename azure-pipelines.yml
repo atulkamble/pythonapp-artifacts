@@ -36,4 +36,4 @@ steps:
         --repository myfeed \
         --config-file "$PYPIRC_PATH" \
         dist/*
-    displayName: 'Upload package to Azure Artifacts'
+    displayName: 'Upload package to Azure Artifacts PyPI feed'
