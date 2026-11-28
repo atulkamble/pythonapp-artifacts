@@ -4,13 +4,17 @@ trigger:
 pool:
   vmImage: ubuntu-latest
 
+variables:
+  PIP_DEFAULT_TIMEOUT: '60'
+  PIP_RETRIES: '3'
+
 steps:
   - task: UsePythonVersion@0
     inputs:
       versionSpec: '3.x'
       addToPath: true
 
-  - script: pip install build twine
+  - script: python -m pip install build twine
     displayName: 'Install build and upload tools'
 
   - script: python -m build
