@@ -26,6 +26,18 @@ steps:
   - script: python -m build
     displayName: 'Build package'
 
+  - script: |
+      set -e
+      python -m twine check dist/*
+      wheel_path="$(realpath dist/*.whl)"
+      test_dir="$(mktemp -d)"
+      trap 'rm -rf "$test_dir"' EXIT
+      python -m venv "$test_dir/venv"
+      "$test_dir/venv/bin/python" -m pip install --no-index --no-deps "$wheel_path"
+      cd "$test_dir"
+      "$test_dir/venv/bin/python" -I -m helloworld
+    displayName: 'Validate distributions and smoke-test installed wheel'
+
   - task: TwineAuthenticate@1
     displayName: 'Authenticate to Azure Artifacts'
     inputs:
