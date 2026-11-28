@@ -8,19 +8,14 @@ steps:
   - task: UsePythonVersion@0
     inputs:
       versionSpec: '3.x'
-      addToPath: true
 
   - task: PipAuthenticate@1
     displayName: 'Authenticate pip to Azure Artifacts'
     inputs:
       artifactFeeds: 'project/myfeed'
-      onlyAddExtraIndex: false
 
-  - script: python -m pip install build twine
-    displayName: 'Install build and upload tools from Azure Artifacts'
-
-  - script: python -m build
-    displayName: 'Build package'
+  - script: python -m pip install build twine && python -m build
+    displayName: 'Build Python package'
 
   - task: TwineAuthenticate@1
     displayName: 'Authenticate to Azure Artifacts'
